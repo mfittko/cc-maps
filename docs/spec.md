@@ -26,7 +26,7 @@ Current minimal Mapbox token scopes:
 Default Sporet base URL:
 
 ```text
-https://maps.sporet.no/arcgis/rest/services/Markadatabase_v2/Sporet_Simple/MapServer
+https://ags.sporet.no/arcgis/rest/services/Sporet_simple/MapServer
 ```
 
 ## Runtime architecture
@@ -143,14 +143,37 @@ Requested trail fields:
 - `destinationid`
 - `trailtypesymbol`
 - `prepsymbol`
-- `warningtext`
-- `has_classic`
-- `has_skating`
-- `has_floodlight`
-- `is_scootertrail`
-- `st_length(shape)`
+
+The proxy translates Sporet codes to the app contract, which the web and iOS clients share:
+
+| Sporet `trailtypesymbol` | App `trailtypesymbol` |
+| --- | --- |
+| `10`, `12` | `30` Machine groomed |
+| `11`, `13` | `20` Floodlit |
+| `20` to `23` | `40` Scooter trail |
+| `30`, `31` | `60` Ungroomed trail |
+| `40` | `50` Historic trail |
+| other | `null` |
+
+- `has_floodlight` is true for odd Sporet type codes. `is_scootertrail` is true for `20` to `23`.
+- The last digit of a Sporet `prepsymbol` is a trail variant. The proxy removes it, so `72` becomes `70`.
+- An ArcGIS error body with HTTP 200 is returned as a `500` and is not cached.
 
 Response shape: GeoJSON `FeatureCollection` with line features.
+
+### `GET /api/trail-details`
+
+Purpose: Return `warningtext`, `has_classic`, and `has_skating` for one selected trail from the public Sporet route API (`https://api.sporet.no/loypeapi/publicfree`).
+
+Behavior:
+
+- Only `GET` is allowed. `id` must be a positive integer.
+- The web client calls it once per trail selection. One uncached call makes at most three upstream requests.
+- `has_classic` and `has_skating` are omitted when no Sporet route contains the trail or the lookup fails. The clients then hide the classic and skating line.
+- Complete responses, including those for a trail on no route, are cacheable with `s-maxage=900` and `stale-while-revalidate=1800`.
+- If the classic and skating lookup fails, the partial response still has `warningtext` and has no `Cache-Control` header. The flags return when Sporet recovers.
+- If the warning lookup fails, the response is a `500` without a `Cache-Control` header.
+- The iOS app does not call this endpoint yet, so it shows no classic, skating, or warning data.
 
 ## Shared styling definitions
 
@@ -162,6 +185,7 @@ Response shape: GeoJSON `FeatureCollection` with line features.
 | `30` | Machine groomed | `#17915f` |
 | `40` | Scooter trail | `#c67a10` |
 | `50` | Historic trail | `#7e57c2` |
+| `60` | Ungroomed trail | `#c2417c` |
 | fallback | Other trail | `#4f5b67` |
 
 ### Grooming freshness styles
@@ -191,7 +215,7 @@ Response shape: GeoJSON `FeatureCollection` with line features.
 | --- | --- | --- |
 | `POIer` | 2 | Deferred. |
 | `Holdeplasser` | 8 | Deferred. |
-| `Infopoint` | 13 | Deferred as a polling flow. Trail warning text is shown only when present on trail features already returned by layer 6. |
+| `Infopoint` | 13 | Deferred as a polling flow. Trail warning text is loaded per selected trail through `/api/trail-details`. |
 | `Destinasjoner_singel` | 11 | Not used by the current client. |
 
 ## Local development

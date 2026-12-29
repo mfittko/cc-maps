@@ -2,21 +2,11 @@ import { getLoadPerfTimestamp, logLoadPerfSince } from '../../lib/load-perf';
 import {
   SPORET_LAYER_IDS,
   fetchSporetGeoJson,
+  normalizeTrailProperties,
   parseIntegerParam,
 } from '../../lib/sporet';
 
-const TRAIL_FIELDS = [
-  'id',
-  'destinationid',
-  'trailtypesymbol',
-  'prepsymbol',
-  'warningtext',
-  'has_classic',
-  'has_skating',
-  'has_floodlight',
-  'is_scootertrail',
-  'st_length(shape)',
-].join(',');
+const TRAIL_FIELDS = ['id', 'destinationid', 'trailtypesymbol', 'prepsymbol'].join(',');
 
 const UNFILTERED_TRAIL_LIMIT = '250';
 const PROXIMITY_TRAIL_LIMIT = '25';
@@ -89,6 +79,10 @@ export default async function handler(req, res) {
 
   try {
     const data = await fetchSporetGeoJson(SPORET_LAYER_IDS.trails, queryParams);
+    const features = data.features.map((feature) => ({
+      ...feature,
+      properties: normalizeTrailProperties(feature.properties),
+    }));
     const requestScope = destinationId === undefined
       ? longitude === undefined
         ? 'unfiltered'
@@ -97,7 +91,7 @@ export default async function handler(req, res) {
 
     res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
     logLoadPerfSince(`api /trails success (${requestScope})`, requestStartedAt);
-    return res.status(200).json(data);
+    return res.status(200).json({ ...data, features });
   } catch (err) {
     logLoadPerfSince('api /trails failed', requestStartedAt);
     return res.status(500).json({ error: err.message });

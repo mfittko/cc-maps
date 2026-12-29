@@ -218,6 +218,8 @@ struct TrailFeature: Decodable, Identifiable, Equatable {
             return "Scooter trail"
         case 50:
             return "Historic trail"
+        case 60:
+            return "Ungroomed trail"
         default:
             return "Other trail"
         }
@@ -332,7 +334,7 @@ struct TrailFeature: Decodable, Identifiable, Equatable {
     }
 
     var shouldShowDisciplineAvailabilityLine: Bool {
-        !(hasClassic == true && hasSkating == true)
+        hasClassic != nil && !(hasClassic == true && hasSkating == true)
     }
 
     func planningAnchorEdgeIDs(allTrails: [TrailFeature]) -> [String] {

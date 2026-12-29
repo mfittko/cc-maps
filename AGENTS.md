@@ -39,7 +39,8 @@ This file gives future coding agents the minimum project context needed to work 
 - `lib/map-domain.ts` contains extracted pure map-domain helpers such as distance, destination matching, crossing analysis, and segment label shaping.
 - `lib/map-persistence.ts` contains extracted storage and query-parsing helpers plus trail-cache shaping.
 - `pages/api/destinations.ts` proxies active destination data from Sporet layer 4.
-- `pages/api/trails.ts` validates `destinationid` and proxies trail data from Sporet layer 6.
+- `pages/api/trails.ts` validates `destinationid` and proxies trail data from Sporet layer 6. It translates the Sporet trail type and preparation codes to the app codes that the web and iOS clients share.
+- `pages/api/trail-details.ts` returns the warning text and classic and skating flags for one selected trail. The iOS app does not call it yet, so it shows no classic, skating, or warning data.
 - `lib/sporet.ts` contains shared layer IDs, integer parsing, the Sporet fetch helper, and style mappings.
 - `pages/_app.tsx` wires in global styles, Mapbox CSS, and manifest metadata.
 

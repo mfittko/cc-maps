@@ -113,6 +113,11 @@ async function stubAppApi(page, options = {}) {
     await route.fulfill({ json: destinationsFixture });
   });
 
+  await page.route('**/api/trail-details**', async (route) => {
+    const id = Number(new URL(route.request().url()).searchParams.get('id'));
+    await route.fulfill({ json: { id, warningtext: 'Thin ice on the lake' } });
+  });
+
   await page.route('**/api/trails**', async (route) => {
     const url = new URL(route.request().url());
     const destinationId = url.searchParams.get('destinationid');
@@ -136,11 +141,8 @@ async function emitPrimaryTrailClick(page) {
       destinationid: '1',
       trailtypesymbol: 30,
       prepsymbol: 20,
-      has_classic: true,
-      has_skating: true,
       has_floodlight: false,
       is_scootertrail: false,
-      warningtext: '',
     },
     geometry: {
       type: 'LineString',
@@ -316,6 +318,13 @@ async function getMockMapView(page) {
 
 test.describe('planning mode interactions', () => {
   test('planning mode off still opens trail details on trail click', async ({ page }) => {
+    const trailDetailsRequests = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/trail-details')) {
+        trailDetailsRequests.push(new URL(request.url()).search);
+      }
+    });
+
     await stubAppApi(page);
     await page.goto('/');
 
@@ -325,8 +334,11 @@ test.describe('planning mode interactions', () => {
     await emitPrimaryTrailClick(page);
 
     await expect(page.getByRole('heading', { name: 'Machine groomed' })).toBeVisible();
+    await expect(page.getByText('Thin ice on the lake')).toBeVisible();
     await expect(page.getByText('Prepared within 6 hours')).toBeVisible();
     await expect(page.getByText('0.6 km')).toBeVisible();
+    await expect(page.getByText(/Classic:/)).toHaveCount(0);
+    expect(trailDetailsRequests).toEqual(['?id=101']);
   });
 
   test('desktop quick action opens and closes planning mode with desktop hint text', async ({

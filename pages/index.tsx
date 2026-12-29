@@ -20,6 +20,7 @@ import { useRoutePlanMap } from '../hooks/useRoutePlanMap';
 import { useRouteInsights } from '../hooks/useRouteInsights';
 import { useSelectedTrailDetails } from '../hooks/useSelectedTrailDetails';
 import { useSelectedTrailElevation } from '../hooks/useSelectedTrailElevation';
+import { useSelectedTrailMetadata } from '../hooks/useSelectedTrailMetadata';
 import { useSelectedTrailLayers } from '../hooks/useSelectedTrailLayers';
 import { useTrailCollections } from '../hooks/useTrailCollections';
 import { useTrailMapLayers } from '../hooks/useTrailMapLayers';
@@ -295,7 +296,7 @@ export default function Home() {
     selectedDestinationId,
     selectedElevationFeature,
   });
-  const selectedTrail = selectedTrailFeature?.properties || null;
+  const selectedTrail = useSelectedTrailMetadata(selectedTrailFeature);
   const selectedTrailLengthKm = selectedTrailSectionFeature
     ? getTrailSelectionLengthInKilometers(selectedTrailSectionFeature)
     : selectedTrailCrossings?.totalLengthKm || 0;
