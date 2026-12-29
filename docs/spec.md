@@ -155,7 +155,7 @@ The proxy translates Sporet codes to the app contract, which the web and iOS cli
 | `40` | `50` Historic trail |
 | other | `null` |
 
-- `has_floodlight` is true for odd Sporet type codes. `is_scootertrail` is true for `20` to `23`.
+- `has_floodlight` is true for the odd Sporet type codes in the table. `is_scootertrail` is true for `20` to `23`.
 - The last digit of a Sporet `prepsymbol` is a trail variant. The proxy removes it, so `72` becomes `70`.
 - An ArcGIS error body with HTTP 200 is returned as a `500` and is not cached.
 
@@ -168,7 +168,7 @@ Purpose: Return `warningtext`, `has_classic`, and `has_skating` for one selected
 Behavior:
 
 - Only `GET` is allowed. `id` must be a positive integer.
-- The web client calls it once per trail selection. One uncached call makes at most three upstream requests.
+- The web client calls it once per trail selection. One uncached call makes at most three upstream requests. Each upstream request fails after 4 seconds without a complete response.
 - `has_classic` and `has_skating` are omitted when no Sporet route contains the trail or the lookup fails. The clients then hide the classic and skating line.
 - Complete responses, including those for a trail on no route, are cacheable with `s-maxage=900` and `stale-while-revalidate=1800`.
 - If the classic and skating lookup fails, the partial response still has `warningtext` and has no `Cache-Control` header. The flags return when Sporet recovers.

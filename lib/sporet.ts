@@ -114,7 +114,9 @@ export async function fetchSporetGeoJson(layerId, queryParams) {
 }
 
 export async function fetchSporetPublicApi(path) {
-  const response = await fetch(`${SPORET_PUBLIC_API_BASE_URL}/${path}`);
+  const response = await fetch(`${SPORET_PUBLIC_API_BASE_URL}/${path}`, {
+    signal: AbortSignal.timeout(4000),
+  });
 
   if (!response.ok) {
     throw new Error(`Sporet public API request failed: ${response.status}`);

@@ -90,6 +90,29 @@ describe('/api/trail-details', () => {
     expect(res.headers).not.toHaveProperty('Cache-Control');
   });
 
+  it('keeps the warning without a Cache-Control header when the route lookup stalls until its timeout', async () => {
+    const timeout = new AbortController();
+    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeout.signal);
+    stubApi({ 'skisegments/7/info': info, 'skisegments/7/details': [{ id: 90 }] });
+    const answer = fetch;
+    vi.stubGlobal('fetch', (url, options) => {
+      if (!url.endsWith('skiroutes/90/details')) {
+        return answer(url, options);
+      }
+
+      return new Promise((_, reject) => {
+        options?.signal.addEventListener('abort', () => reject(options.signal.reason));
+        timeout.abort();
+      });
+    });
+    const res = await request({ id: '7' });
+    timeoutSpy.mockRestore();
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual({ id: 7, warningtext: 'Thin ice' });
+    expect(res.headers).not.toHaveProperty('Cache-Control');
+  });
+
   it('returns a 500 without a Cache-Control header when the warning lookup fails', async () => {
     stubApi({ 'skisegments/7/details': [] });
     const res = await request({ id: '7' });
