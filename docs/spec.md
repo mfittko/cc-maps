@@ -36,7 +36,7 @@ https://ags.sporet.no/arcgis/rest/services/Sporet_simple/MapServer
 | Presentation | `pages/index.js` composes the map shell while `components/ControlPanel.js`, `components/InfoPanel.js`, `components/PlanningPanel.js`, and `components/TrailDetailsPanel.js` contain the extracted overlay UI. |
 | Hooks | `hooks/useMapPersistence.js` synchronizes destination, color mode, and map view with URL query parameters and local storage. |
 | App shell | `pages/_app.js` imports Mapbox CSS, global CSS, title and meta tags, and manifest references. |
-| API proxy | `pages/api/destinations.js` and `pages/api/trails.js` proxy the Sporet REST service and keep request rules centralized. |
+| API proxy | `pages/api/destinations.js`, `pages/api/trails.js`, and `pages/api/trail-details.ts` proxy the Sporet REST service and keep request rules centralized. |
 | Shared domain logic | `lib/map-domain.js`, `lib/map-persistence.js`, `lib/planning-mode.js`, `lib/route-graph.js`, `lib/route-plan.js`, `lib/route-export.js`, and `lib/sporet.js` define the extracted geometry, persistence, planning, graph, export, validation, and Sporet request helpers. |
 | Static assets | `public/manifest.json` plus SVG icons provide install metadata for mobile home-screen use. |
 
