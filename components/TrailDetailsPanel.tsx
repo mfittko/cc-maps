@@ -32,7 +32,8 @@ export default function TrailDetailsPanel({
     return null;
   }
 
-  const shouldShowStyleAvailability = !(selectedTrail.has_classic && selectedTrail.has_skating);
+  const shouldShowStyleAvailability =
+    selectedTrail.has_classic != null && !(selectedTrail.has_classic && selectedTrail.has_skating);
   const freshnessLabel =
     DESTINATION_PREP_STYLES[selectedTrail.prepsymbol]?.label || DESTINATION_PREP_STYLES.default.label;
   const compactFreshnessLabel = getCompactFreshnessLabel(selectedTrail.prepsymbol);

@@ -29,7 +29,7 @@ export interface TrailProperties extends GeoJsonProperties {
   destinationid?: string | number | null;
   trailtypesymbol?: number | null;
   prepsymbol?: number | null;
-  warningtext?: string;
+  warningtext?: string | null;
   has_classic?: boolean;
   has_skating?: boolean;
   has_floodlight?: boolean;

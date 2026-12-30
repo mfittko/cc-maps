@@ -21,7 +21,8 @@ The codebase is no longer just at the original MVP baseline. In addition to the 
 - `lib/map-persistence.js` contains extracted storage and query-parsing helpers plus trail-cache shaping.
 - `lib/planning-mode.js`, `lib/route-plan.js`, `lib/route-graph.js`, and `lib/route-export.js` contain the extracted planning, persistence, graph, and GPX export helpers.
 - `pages/api/destinations.js` proxies active destination data from Sporet layer 4.
-- `pages/api/trails.js` validates `destinationid` and proxies trail data from Sporet layer 6.
+- `pages/api/trails.js` validates `destinationid` and proxies trail data from Sporet layer 6. It translates the Sporet trail type and preparation codes to the app codes that the web and iOS clients share.
+- `pages/api/trail-details.ts` returns the warning text and classic and skating flags for one selected trail. The iOS app does not call it yet, so it shows no classic, skating, or warning data.
 - `lib/sporet.js` contains shared Sporet layer IDs, query helpers, and trail and grooming style mappings.
 - `pages/_app.js` wires in global styles, Mapbox CSS, and manifest metadata.
 - `public/manifest.json` and the SVG icons under `public/` provide install metadata for mobile home-screen use.
@@ -47,7 +48,7 @@ cp .env.local.example .env.local
 ```bash
 NEXT_PUBLIC_MAPBOX_TOKEN=pk.xxxYourMapboxAccessTokenxxx
 MAPBOX_ACCESS_TOKEN=sk.xxxYourServerSideMapboxTokenxxx
-SPORET_API_BASE_URL=https://maps.sporet.no/arcgis/rest/services/Markadatabase_v2/Sporet_Simple/MapServer
+SPORET_API_BASE_URL=https://ags.sporet.no/arcgis/rest/services/Sporet_simple/MapServer
 ```
 
 `NEXT_PUBLIC_MAPBOX_TOKEN` is the browser token used by Mapbox GL JS. For the current web app, the minimal public scopes are:

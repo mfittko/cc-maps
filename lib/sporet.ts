@@ -1,7 +1,9 @@
 import { measureAsyncLoadPerf } from './load-perf';
 
 export const SPORET_API_BASE_URL =
-  'https://maps.sporet.no/arcgis/rest/services/Markadatabase_v2/Sporet_Simple/MapServer';
+  'https://ags.sporet.no/arcgis/rest/services/Sporet_simple/MapServer';
+
+export const SPORET_PUBLIC_API_BASE_URL = 'https://api.sporet.no/loypeapi/publicfree';
 
 export const SPORET_LAYER_IDS = {
   destinations: 4,
@@ -24,6 +26,10 @@ export const TRAIL_TYPE_STYLES = {
   50: {
     color: '#7e57c2',
     label: 'Historic trail',
+  },
+  60: {
+    color: '#c2417c',
+    label: 'Ungroomed trail',
   },
   default: {
     color: '#4f5b67',
@@ -97,5 +103,55 @@ export async function fetchSporetGeoJson(layerId, queryParams) {
     throw new Error(`Sporet API request failed: ${response.status}`);
   }
 
-  return measureAsyncLoadPerf(`sporet layer ${layerId} parse`, () => response.json());
+  const data = await measureAsyncLoadPerf(`sporet layer ${layerId} parse`, () => response.json());
+
+  // ArcGIS reports query failures as HTTP 200 with an error body.
+  if (data.error) {
+    throw new Error(`Sporet API query failed: ${data.error.code} ${data.error.message}`);
+  }
+
+  return data;
+}
+
+export async function fetchSporetPublicApi(path) {
+  const response = await fetch(`${SPORET_PUBLIC_API_BASE_URL}/${path}`, {
+    signal: AbortSignal.timeout(4000),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Sporet public API request failed: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+// Keys are Sporet layer 6 codes. Values are the trailtypesymbol codes of the app contract
+// (TRAIL_TYPE_STYLES), which the web and iOS clients share.
+const TRAIL_TYPE_BY_SPORET_CODE = {
+  10: 30,
+  11: 20,
+  12: 30,
+  13: 20,
+  20: 40,
+  21: 40,
+  22: 40,
+  23: 40,
+  30: 60,
+  31: 60,
+  40: 50,
+};
+
+export function normalizeTrailProperties(properties) {
+  const { trailtypesymbol: sporetType, prepsymbol } = properties;
+  const trailtypesymbol = TRAIL_TYPE_BY_SPORET_CODE[sporetType] ?? null;
+  const prepVariant = prepsymbol % 10;
+
+  return {
+    ...properties,
+    trailtypesymbol,
+    // The last digit (0 to 3) is a trail variant. The tens hold the freshness.
+    prepsymbol: prepVariant <= 3 && prepsymbol ? prepsymbol - prepVariant : prepsymbol,
+    has_floodlight: trailtypesymbol !== null && sporetType % 2 === 1,
+    is_scootertrail: trailtypesymbol === 40,
+  };
 }

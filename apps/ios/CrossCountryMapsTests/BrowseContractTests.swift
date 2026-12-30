@@ -990,6 +990,18 @@ final class BrowseContractTests: XCTestCase {
         XCTAssertEqual(Array(apiClient.callLog.prefix(3)), [.destinations, .trails("1"), .trails("2")])
     }
 
+    func testTrailWithoutDisciplineDataHidesDisciplineLine() throws {
+        let json = """
+        {"type":"Feature","properties":{"id":1,"destinationid":1,"trailtypesymbol":60,"prepsymbol":70},
+        "geometry":{"type":"LineString","coordinates":[[10.75,59.91],[10.76,59.92]]}}
+        """
+        let trail = try JSONDecoder().decode(TrailFeature.self, from: Data(json.utf8))
+
+        XCTAssertEqual(trail.trailTypeLabel, "Ungroomed trail")
+        XCTAssertFalse(trail.shouldShowDisciplineAvailabilityLine)
+        XCTAssertGreaterThan(trail.totalLengthKilometers, 0)
+    }
+
     @MainActor
     func testNearbyPreviewLoadsDoNotTriggerSecondPrimaryFit() async throws {
         let apiClient = BrowseAPISpy(
