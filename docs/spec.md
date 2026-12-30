@@ -163,7 +163,7 @@ Response shape: GeoJSON `FeatureCollection` with line features.
 
 ### `GET /api/trail-details`
 
-Purpose: Return `warningtext`, `has_classic`, and `has_skating` for one selected trail from the public Sporet route API (`https://api.sporet.no/loypeapi/publicfree`).
+Purpose: Return `id`, `warningtext`, `has_classic`, and `has_skating` for one selected trail from the public Sporet route API (`https://api.sporet.no/loypeapi/publicfree`).
 
 Behavior:
 
